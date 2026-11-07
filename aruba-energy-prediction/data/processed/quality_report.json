@@ -1,0 +1,12 @@
+{
+    "original_records": 1351008,
+    "cleaned_records": 1268064,
+    "duplicates_removed": 82944,
+    "missing_values": 0,
+    "duplicate_observations_remaining": 0,
+    "number_of_stations": 12,
+    "time_series_gaps": 36,
+    "missing_time_series_observations": 51840,
+    "first_timestamp": "2025-09-01 00:00:00+00:00",
+    "last_timestamp": "2026-09-17 21:55:00+00:00"
+}
