@@ -54,7 +54,7 @@ Load the two JSON files using pandas.
 7. Merge weather readings with station metadata.
 8. Organize columns and sort chronologically.
 
-### Load
+### Export
 
 Export the cleaned dataset to:
 
