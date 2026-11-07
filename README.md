@@ -78,7 +78,7 @@ filled with artificially generated observations.
 
 Import dataset:
 - Add aruba_readings.json to /data/raw
-- Note: Json file was not included in zip file due to immense size of the file
+- Note: Json file was not included in project folder due to immense size of the file
 
 Install dependencies:
 
@@ -92,8 +92,3 @@ Run the ETL pipeline:
 
 - aruba_weather_cleaned.csv
 - quality_report.json
-
-## Limitations
-
-The provided datasets contain meteorological
-measurements and station metadata.
