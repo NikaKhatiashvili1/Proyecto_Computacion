@@ -86,7 +86,7 @@ Install dependencies:
 
 Run the ETL pipeline:
 
-    python src/etl.py
+    python src/prepare_aruba_dataset.py
 
 ## Output Files
 
