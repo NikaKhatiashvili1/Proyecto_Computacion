@@ -1,4 +1,6 @@
 venv/
 __pycache__/
-.DS_Store/
+.DS_Store
+__MACOSX/
 aruba-energy-prediction/data/raw/aruba_readings.json
+aruba-energy-prediction/data/processed/aruba_weather_cleaned.csv

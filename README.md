@@ -20,7 +20,7 @@ merges the datasets, and exports a processed CSV file.
 
 ## Input Datasets
 
-### aruba_lecturas.json
+### aruba_readings.json
 
 Contains historical weather measurements, including:
 
@@ -74,21 +74,84 @@ data/processed/aruba_weather_cleaned.csv
 The missing periods were preserved rather than
 filled with artificially generated observations.
 
+## Project Structure
+
+    Proyecto_Computacion/
+    ├── README.md
+    ├── requirements.txt
+    └── aruba-energy-prediction/
+        ├── data/
+        │   ├── raw/
+        │   │   ├── aruba_readings.json.zip    (readings, zipped)
+        │   │   └── aruba_stations.json
+        │   └── processed/
+        │       ├── aruba_weather_cleaned.csv  (generated, not in git)
+        │       └── quality_report.json
+        └── src/
+            └── prepare_aruba_dataset.py
+
 ## How to Run
 
-Import dataset:
-- Add aruba_readings.json to /data/raw
-- Note: Json file was not included in project folder due to immense size of the file
+All commands are run from the repository root
+(the folder containing this README).
 
-Install dependencies:
+Tested with Python 3.12 and pandas 3.1.1.
+
+### 1. Unzip the readings
+
+The readings file (about 500 MB) is stored in the
+repository as `aruba_readings.json.zip`. Extract
+`aruba_readings.json` into `aruba-energy-prediction/data/raw/`.
+
+Windows (PowerShell):
+
+    Expand-Archive aruba-energy-prediction/data/raw/aruba_readings.json.zip -DestinationPath aruba-energy-prediction/data/raw
+
+macOS / Linux:
+
+    unzip aruba-energy-prediction/data/raw/aruba_readings.json.zip -d aruba-energy-prediction/data/raw
+
+The archive also contains a `__MACOSX` folder, which
+can be ignored or deleted.
+
+### 2. Install dependencies
+
+Optionally create a virtual environment first:
+
+    python -m venv venv
+
+Then install:
 
     python -m pip install -r requirements.txt
 
-Run the ETL pipeline:
+### 3. Run the ETL pipeline
 
-    python src/prepare_aruba_dataset.py
+    python aruba-energy-prediction/src/prepare_aruba_dataset.py
+
+The run takes about 3 minutes and prints a single
+success message. If any validation check fails, the
+script stops with an error instead.
+
+About 750 MB of free disk space is needed
+(unzipped JSON plus the generated CSV).
 
 ## Output Files
 
-- aruba_weather_cleaned.csv
-- quality_report.json
+Both files are written to `aruba-energy-prediction/data/processed/`:
+
+- `aruba_weather_cleaned.csv`: 1,268,064 rows × 18 columns
+  (about 250 MB). Not stored in git because it exceeds
+  GitHub's file size limit; regenerate it by running the
+  pipeline.
+- `quality_report.json`: data quality metrics. Stored in git.
+
+## Limitations
+
+- The dataset contains weather observations and station
+  metadata only. It does not yet include electricity
+  consumption or generation data, which is required for
+  the energy prediction model.
+- All 12 stations share three periods with no recorded
+  observations (UTC): 4–10 January 2026, 30 March 2026
+  22:00 to 31 March 2026 21:55, and 18–24 May 2026. These
+  gaps are preserved and not filled with generated values.
