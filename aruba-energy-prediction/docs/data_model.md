@@ -16,12 +16,12 @@ elevation, district). Splitting it into related tables:
 - **Removes repetition.** Station details are stored once, not 1.27 million times.
 - **Makes time explicit.** A dedicated time table holds every expected
   five-minute slot, including slots where no data was recorded, along with
-  calendar attributes (local hour, weekday) that strongly influence
+  calendar attributes (hour of day, weekday) that strongly influence
   electricity demand.
 - **Records data gaps as data.** The three missing periods become a table
   that can be queried and joined, instead of being invisible.
 - **Prepares for energy data.** Electricity consumption or generation data,
-  once obtained, joins to the time table on `timestamp_utc`.
+  once obtained, joins to the time table on `timestamp`.
 
 ## 2. Entity-relationship diagram
 
@@ -31,7 +31,7 @@ erDiagram
     TIME ||--o{ READINGS : "occurs at"
     STATIONS ||--o{ DATA_GAPS : "is missing data in"
     TIME ||--o{ DATA_GAPS : "bounds (start, end)"
-    TIME ||..o{ ENERGY_LOAD : "planned: joins on timestamp_utc"
+    TIME ||..o{ ENERGY_LOAD : "planned: joins on timestamp"
 
     STATIONS {
         string station_id PK
@@ -47,7 +47,7 @@ erDiagram
     READINGS {
         string id_reading PK
         string station_id FK
-        datetime timestamp FK "UTC"
+        datetime timestamp FK
         float temperature_c
         float humidity_pct
         float wind_speed_kmh
@@ -59,13 +59,12 @@ erDiagram
     }
 
     TIME {
-        datetime timestamp_utc PK
-        datetime timestamp_local "UTC-4"
-        date date_local
+        datetime timestamp PK
+        date date
         int year
         int month
         int day
-        int hour_local
+        int hour
         int minute
         int day_of_week
         string day_name
@@ -77,13 +76,13 @@ erDiagram
     DATA_GAPS {
         int gap_id PK
         string station_id FK
-        datetime gap_start FK "UTC"
-        datetime gap_end FK "UTC"
+        datetime gap_start FK
+        datetime gap_end FK
         int missing_readings
     }
 
     ENERGY_LOAD {
-        datetime timestamp_utc FK "planned, not yet available"
+        datetime timestamp FK "planned, not yet available"
         float load_mw "planned, not yet available"
     }
 ```
@@ -97,10 +96,10 @@ generation data. It is shown only to document where such data will join.
 | Relationship | Cardinality | Join keys | Meaning |
 |---|---|---|---|
 | stations → readings | 1 : N | `stations.station_id` = `readings.station_id` | Each station produces many readings; each reading comes from exactly one station. |
-| time → readings | 1 : N (0–12) | `time.timestamp_utc` = `readings.timestamp` | Each five-minute slot has up to 12 readings, one per station. Gap slots have 0. |
+| time → readings | 1 : N (0–12) | `time.timestamp` = `readings.timestamp` | Each five-minute slot has up to 12 readings, one per station. Gap slots have 0. |
 | stations → data_gaps | 1 : N | `stations.station_id` = `data_gaps.station_id` | Each station has 3 recorded gaps. |
-| time → data_gaps | 1 : N | `time.timestamp_utc` = `data_gaps.gap_start` and `data_gaps.gap_end` | Each gap starts and ends at a slot in the time table. |
-| time → energy_load (planned) | 1 : N | `time.timestamp_utc` = `energy_load.timestamp_utc` | Future electricity data aligned to the same five-minute timeline. |
+| time → data_gaps | 1 : N | `time.timestamp` = `data_gaps.gap_start` and `data_gaps.gap_end` | Each gap starts and ends at a slot in the time table. |
+| time → energy_load (planned) | 1 : N | `time.timestamp` = `energy_load.timestamp` | Future electricity data aligned to the same five-minute timeline. |
 
 A reading is also uniquely identified by the pair (`station_id`,
 `timestamp`): no station has two readings in the same slot.
@@ -126,7 +125,7 @@ A reading is also uniquely identified by the pair (`station_id`,
 |---|---|---|---|---|
 | id_reading | string (UUID) | — | PK | Unique reading identifier. |
 | station_id | string (UUID) | — | FK → stations | Station that recorded the reading. |
-| timestamp | datetime (UTC) | — | FK → time | Five-minute slot of the reading. |
+| timestamp | datetime | — | FK → time | Five-minute slot of the reading, as recorded. |
 | temperature_c | float | °C | | Air temperature. |
 | humidity_pct | float | % | | Relative humidity. |
 | wind_speed_kmh | float | km/h | | Wind speed. |
@@ -138,20 +137,20 @@ A reading is also uniquely identified by the pair (`station_id`,
 
 ### time.csv — 109,992 rows
 
-One row for every five-minute slot from 2025-09-01 00:00 UTC to
-2026-09-17 21:55 UTC, **including slots with no readings**.
+One row for every five-minute slot from 2025-09-01 00:00 to
+2026-09-17 21:55, **including slots with no readings**. All calendar
+columns are taken from the timestamps exactly as recorded (see section 6).
 
 | Column | Type | Unit | Key | Description |
 |---|---|---|---|---|
-| timestamp_utc | datetime (UTC) | — | PK | The five-minute slot. |
-| timestamp_local | datetime (UTC−4) | — | | Same instant in Aruba local time. Aruba uses UTC−4 all year (no daylight saving). |
-| date_local | date | — | | Local calendar date. |
-| year, month, day | integer | — | | Local date parts. |
-| hour_local | integer | 0–23 | | Local hour of day. |
+| timestamp | datetime | — | PK | The five-minute slot, as recorded. |
+| date | date | — | | Calendar date. |
+| year, month, day | integer | — | | Date parts. |
+| hour | integer | 0–23 | | Hour of day. |
 | minute | integer | 0–55 | | Minute of the hour. |
-| day_of_week | integer | 0–6 | | Local weekday, 0 = Monday. |
-| day_name | string | — | | Local weekday name. |
-| is_weekend | boolean | — | | Saturday or Sunday (local). |
+| day_of_week | integer | 0–6 | | Weekday, 0 = Monday. |
+| day_name | string | — | | Weekday name. |
+| is_weekend | boolean | — | | Saturday or Sunday. |
 | stations_reporting | integer | 0–12 | | Number of stations with a reading in this slot. |
 | has_readings | boolean | — | | True if at least one station reported. |
 
@@ -161,21 +160,17 @@ One row for every five-minute slot from 2025-09-01 00:00 UTC to
 |---|---|---|---|---|
 | gap_id | integer | — | PK | Gap identifier, ordered by start time then station. |
 | station_id | string (UUID) | — | FK → stations | Station with the missing data. |
-| gap_start | datetime (UTC) | — | FK → time | First missing five-minute slot. |
-| gap_end | datetime (UTC) | — | FK → time | Last missing five-minute slot. |
+| gap_start | datetime | — | FK → time | First missing five-minute slot. |
+| gap_end | datetime | — | FK → time | Last missing five-minute slot. |
 | missing_readings | integer | slots | | Number of missing five-minute readings in the gap. |
 
 The 36 gaps are the same three periods repeated for all 12 stations:
 
-| Period (UTC) | Missing readings per station |
+| Period | Missing readings per station |
 |---|---:|
 | 2026-01-04 00:00 – 2026-01-10 23:55 | 2,016 |
 | 2026-03-30 22:00 – 2026-03-31 21:55 | 288 |
 | 2026-05-18 00:00 – 2026-05-24 23:55 | 2,016 |
-
-Because the time table uses Aruba local time for calendar columns, these
-periods start four hours earlier in local time (e.g. the January gap
-begins on 3 January at 20:00 local).
 
 ## 5. Integrity checks
 
@@ -201,9 +196,11 @@ and correctly rejected all of them.
 
 ## 6. Notes and limitations
 
-- The first slot, 2025-09-01 00:00 UTC, is 31 August 2025 at 20:00 in
-  Aruba. Calendar columns follow local time because electricity demand
-  follows local daily routines.
+- **Timestamps are used as recorded.** The source labels them UTC
+  (`+00:00`), but the UV index cycle (daylight from 06:00 to 18:00,
+  peak at 12:00) shows they are most likely Aruba local time. Converting
+  them to Aruba time (UTC−4) would put daylight at 02:00–14:00, so no
+  conversion is applied. See `docs/data_analysis.md`, section 7.
 - No electricity consumption or generation data is available yet, so no
   energy table exists. The time table is designed so that such data can
   be added without changing the other tables.

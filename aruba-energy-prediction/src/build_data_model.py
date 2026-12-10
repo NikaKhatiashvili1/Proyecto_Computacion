@@ -1,14 +1,10 @@
 
 import pandas as pd
 from pathlib import Path
-from datetime import timedelta, timezone
 import json
 
 
 EXPECTED_INTERVAL = pd.Timedelta(minutes=5)
-
-# Aruba uses UTC-4 all year (no daylight saving time)
-ARUBA_TIMEZONE = timezone(timedelta(hours=-4))
 
 STATION_COLUMNS = [
     "station_id",
@@ -63,8 +59,6 @@ def build_time_table(readings):
         freq=EXPECTED_INTERVAL
     )
 
-    local_timestamps = timestamps.tz_convert(ARUBA_TIMEZONE)
-
     stations_reporting = (
         readings.groupby("timestamp")["station_id"]
         .nunique()
@@ -72,18 +66,19 @@ def build_time_table(readings):
         .to_numpy()
     )
 
+    # Calendar columns use the timestamps exactly as recorded: the UV
+    # cycle suggests they are already local time despite their UTC label
     time_table = pd.DataFrame({
-        "timestamp_utc": timestamps,
-        "timestamp_local": local_timestamps,
-        "date_local": local_timestamps.date,
-        "year": local_timestamps.year,
-        "month": local_timestamps.month,
-        "day": local_timestamps.day,
-        "hour_local": local_timestamps.hour,
-        "minute": local_timestamps.minute,
-        "day_of_week": local_timestamps.day_of_week,
-        "day_name": local_timestamps.day_name(),
-        "is_weekend": local_timestamps.day_of_week >= 5,
+        "timestamp": timestamps,
+        "date": timestamps.date,
+        "year": timestamps.year,
+        "month": timestamps.month,
+        "day": timestamps.day,
+        "hour": timestamps.hour,
+        "minute": timestamps.minute,
+        "day_of_week": timestamps.day_of_week,
+        "day_name": timestamps.day_name(),
+        "is_weekend": timestamps.day_of_week >= 5,
         "stations_reporting": stations_reporting,
     })
 
@@ -139,7 +134,7 @@ def load_model_tables(model_dir):
 
     time_table = pd.read_csv(
         model_dir / "time.csv",
-        parse_dates=["timestamp_utc"]
+        parse_dates=["timestamp"]
     )
 
     gaps = pd.read_csv(
@@ -168,7 +163,7 @@ def check_foreign_key(child, child_column, parent, parent_column, name):
 def validate_keys(stations, readings, time_table, gaps):
     check_primary_key(stations, "station_id", "stations")
     check_primary_key(readings, "id_reading", "readings")
-    check_primary_key(time_table, "timestamp_utc", "time")
+    check_primary_key(time_table, "timestamp", "time")
     check_primary_key(gaps, "gap_id", "data_gaps")
 
     if readings.duplicated(subset=["station_id", "timestamp"]).any():
@@ -179,7 +174,7 @@ def validate_keys(stations, readings, time_table, gaps):
         "readings -> stations"
     )
     check_foreign_key(
-        readings, "timestamp", time_table, "timestamp_utc",
+        readings, "timestamp", time_table, "timestamp",
         "readings -> time"
     )
     check_foreign_key(
@@ -187,11 +182,11 @@ def validate_keys(stations, readings, time_table, gaps):
         "data_gaps -> stations"
     )
     check_foreign_key(
-        gaps, "gap_start", time_table, "timestamp_utc",
+        gaps, "gap_start", time_table, "timestamp",
         "data_gaps.gap_start -> time"
     )
     check_foreign_key(
-        gaps, "gap_end", time_table, "timestamp_utc",
+        gaps, "gap_end", time_table, "timestamp",
         "data_gaps.gap_end -> time"
     )
 
@@ -223,7 +218,7 @@ def validate_coverage(readings, time_table, gaps, quality_report):
         )
 
     empty_slots = set(
-        time_table.loc[~time_table["has_readings"], "timestamp_utc"]
+        time_table.loc[~time_table["has_readings"], "timestamp"]
     )
 
     if empty_slots != gap_timestamps:
