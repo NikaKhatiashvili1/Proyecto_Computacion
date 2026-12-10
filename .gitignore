@@ -4,3 +4,4 @@ __pycache__/
 __MACOSX/
 aruba-energy-prediction/data/raw/aruba_readings.json
 aruba-energy-prediction/data/processed/aruba_weather_cleaned.csv
+aruba-energy-prediction/data/model/readings.csv
