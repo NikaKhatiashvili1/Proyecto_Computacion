@@ -1,8 +1,8 @@
 # Aruba Digital Twin — Data Model
 
 This document describes how the cleaned weather dataset is split into
-related tables, how those tables connect, and how future electricity
-data will join to them.
+related tables, how those tables connect, and how the derived wind
+generation table (the prediction target) joins to them.
 
 The tables are produced by `src/build_data_model.py` from
 `data/processed/aruba_weather_cleaned.csv` and written to `data/model/`.
@@ -20,8 +20,9 @@ elevation, district). Splitting it into related tables:
   electricity demand.
 - **Records data gaps as data.** The three missing periods become a table
   that can be queried and joined, instead of being invisible.
-- **Prepares for energy data.** Electricity consumption or generation data,
-  once obtained, joins to the time table on `timestamp`.
+- **Connects energy data.** The estimated output of the Vader Piet wind
+  farm (`wind_generation`, built by `src/build_wind_power.py`) joins to
+  the time table on `timestamp`.
 
 ## 2. Entity-relationship diagram
 
@@ -31,7 +32,7 @@ erDiagram
     TIME ||--o{ READINGS : "occurs at"
     STATIONS ||--o{ DATA_GAPS : "is missing data in"
     TIME ||--o{ DATA_GAPS : "bounds (start, end)"
-    TIME ||..o{ ENERGY_LOAD : "planned: joins on timestamp"
+    TIME ||--o| WIND_GENERATION : "has estimated output at"
 
     STATIONS {
         string station_id PK
@@ -81,15 +82,22 @@ erDiagram
         int missing_readings
     }
 
-    ENERGY_LOAD {
-        datetime timestamp FK "planned, not yet available"
-        float load_mw "planned, not yet available"
+    WIND_GENERATION {
+        datetime timestamp PK, FK
+        float station_wind_kmh
+        float hub_wind_ms
+        float air_density_kgm3
+        float power_kw
+        bool wind_spike_replaced
+        float capacity_factor
     }
 ```
 
-`ENERGY_LOAD` is drawn with a dashed line because it **does not exist
-yet**. The current datasets contain no electricity consumption or
-generation data. It is shown only to document where such data will join.
+`WIND_GENERATION` is **derived**, not measured. The supplied data contains
+no electricity measurements, so the output of the Vader Piet wind farm is
+calculated from the wind at the two stations nearest the farm (San
+Nicolaas and Savaneta) with the turbines' power curve. The method,
+assumptions and calibration are in `docs/wind_model.md`.
 
 ## 3. Relationships
 
@@ -99,7 +107,8 @@ generation data. It is shown only to document where such data will join.
 | time → readings | 1 : N (0–12) | `time.timestamp` = `readings.timestamp` | Each five-minute slot has up to 12 readings, one per station. Gap slots have 0. |
 | stations → data_gaps | 1 : N | `stations.station_id` = `data_gaps.station_id` | Each station has 3 recorded gaps. |
 | time → data_gaps | 1 : N | `time.timestamp` = `data_gaps.gap_start` and `data_gaps.gap_end` | Each gap starts and ends at a slot in the time table. |
-| time → energy_load (planned) | 1 : N | `time.timestamp` = `energy_load.timestamp` | Future electricity data aligned to the same five-minute timeline. |
+| time → wind_generation | 1 : 0..1 | `time.timestamp` = `wind_generation.timestamp` | Each five-minute slot with readings has exactly one estimated farm output. Gap slots have none. |
+| readings → wind_generation | N : 1 (2 stations) | `readings.timestamp` = `wind_generation.timestamp`, for stations WS-SNC-09 and WS-SAV-08 | Each output value is calculated from the readings of the two farm stations at the same timestamp. |
 
 A reading is also uniquely identified by the pair (`station_id`,
 `timestamp`): no station has two readings in the same slot.
@@ -172,6 +181,25 @@ The 36 gaps are the same three periods repeated for all 12 stations:
 | 2026-03-30 22:00 – 2026-03-31 21:55 | 288 |
 | 2026-05-18 00:00 – 2026-05-24 23:55 | 2,016 |
 
+### wind_generation — 105,672 rows
+
+File: `data/processed/wind/vader_piet_power.csv` (generated, not in git).
+Built by `src/build_wind_power.py`.
+
+| Column | Type | Unit | Key | Description |
+|---|---|---|---|---|
+| timestamp | datetime | UTC label | PK, FK → time | Five-minute slot. |
+| station_wind_kmh | float | km/h | | Mean wind of the two farm stations, after spike replacement. |
+| hub_wind_ms | float | m/s | | Wind scaled from 10 m (assumed) to the 80 m hub height. |
+| air_density_kgm3 | float | kg/m³ | | From the farm stations' pressure and temperature. |
+| power_kw | float | kW | | Estimated farm output after 10% losses (0–30,000). **Prediction target.** |
+| wind_spike_replaced | bool | | | True if either station's reading was replaced as a spike. |
+| capacity_factor | float | 0–1 | | `power_kw` / 30,000. |
+
+The script stops with an error if any timestamp is missing from the time
+table, if the row count differs from the slots with readings, or if any
+value is missing, negative or above capacity.
+
 ## 5. Integrity checks
 
 `build_data_model.py` reloads the exported files and stops with an
@@ -201,8 +229,9 @@ and correctly rejected all of them.
   peak at 12:00) shows they are most likely Aruba local time. Converting
   them to Aruba time (UTC−4) would put daylight at 02:00–14:00, so no
   conversion is applied. See `docs/data_analysis.md`, section 7.
-- No electricity consumption or generation data is available yet, so no
-  energy table exists. The time table is designed so that such data can
-  be added without changing the other tables.
+- No measured electricity data is available. `wind_generation` is an
+  estimate derived from the weather readings (see `docs/wind_model.md`).
+  If measured farm output is ever obtained, it can replace `power_kw`
+  without changing the other tables.
 - `readings.csv` (about 180 MB) is not stored in git. Run the script to
   regenerate it. The other three tables are stored in git.

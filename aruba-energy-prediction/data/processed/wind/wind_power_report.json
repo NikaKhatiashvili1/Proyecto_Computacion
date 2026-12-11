@@ -1,0 +1,48 @@
+{
+    "records": 105672,
+    "first_timestamp": "2025-09-01 00:00:00+00:00",
+    "last_timestamp": "2026-09-17 21:55:00+00:00",
+    "farm_capacity_kw": 30000,
+    "stations_used": [
+        "WS-SNC-09",
+        "WS-SAV-08"
+    ],
+    "measurement_height_m_assumed": 10,
+    "hub_height_m": 80,
+    "farm_losses_assumed": 0.1,
+    "target_annual_energy_gwh": 117.55,
+    "calibrated_shear_exponent": 0.2118,
+    "annual_energy_gwh": 117.55,
+    "capacity_factor_pct": 44.73,
+    "power_kw_min": 4757.5,
+    "power_kw_mean": 13418.9,
+    "power_kw_max": 24338.3,
+    "power_kw_p5": 7499.1,
+    "power_kw_p15": 9146.9,
+    "pct_time_below_brief_thresholds": {
+        "dispatch_rule_500kw": 0.0,
+        "critical_15pct": 0.0,
+        "moderate_40pct": 38.97
+    },
+    "wind_spikes_replaced_all_stations": 5333,
+    "wind_spikes_replaced_farm_stations": {
+        "WS-SNC-09": 429,
+        "WS-SAV-08": 362
+    },
+    "sensitivity": [
+        {
+            "shear_exponent": 0.14,
+            "annual_energy_gwh": 76.9,
+            "capacity_factor_pct": 29.3,
+            "min_power_kw": 2929,
+            "p15_power_kw": 5723
+        },
+        {
+            "shear_exponent": 0.212,
+            "annual_energy_gwh": 117.5,
+            "capacity_factor_pct": 44.7,
+            "min_power_kw": 4757,
+            "p15_power_kw": 9147
+        }
+    ]
+}
