@@ -1,0 +1,46 @@
+{
+    "retrieved_at_utc": "2026-12-11T14:57:35Z",
+    "user_agent": "aruba-digital-twin-student-project/1.0 (university coursework)",
+    "farm": {
+        "name": "Vader Piet Wind Farm",
+        "location": "Aruba",
+        "latitude": 12.47411,
+        "longitude": -69.89111,
+        "commissioned": "December 2009",
+        "number_of_turbines": 10,
+        "turbine_rated_mw": 3.0,
+        "capacity_mw": 30.0,
+        "turbine_model": "Vestas V90/3000 (10)",
+        "hub_height_m": 80.0,
+        "rotor_diameter_m": 90.0,
+        "rated_wind_speed_ms": 15.0,
+        "source_url": "https://en.wikipedia.org/wiki/Vader_Piet_Wind_Farm"
+    },
+    "turbine": {
+        "turbine_type": "V90/3000",
+        "manufacturer": "Vestas",
+        "name": "V90-3.0 MW",
+        "nominal_power_kw": 3000.0,
+        "rotor_diameter_m": 90.0,
+        "rotor_area_m2": 6361.0,
+        "has_power_curve": true,
+        "original_sources": [
+            "https://www.wind-turbine-models.com/turbines/16-vestas-v90",
+            "https://www.researchgate.net/figure/Electric-Power-output-kW-table-of-Vesta-V90-3-MW-54_fig3_324816253"
+        ],
+        "source_url": "https://raw.githubusercontent.com/wind-python/windpowerlib/master/windpowerlib/oedb/turbine_data.csv"
+    },
+    "power_curve": {
+        "source_url": "https://raw.githubusercontent.com/wind-python/windpowerlib/master/windpowerlib/oedb/power_curves.csv",
+        "points": 23,
+        "zero_output_up_to_ms": 3.0,
+        "rated_power_from_ms": 16.0,
+        "last_listed_speed_ms": 25.0
+    },
+    "images": {
+        "source_url": "https://commons.wikimedia.org/wiki/Category:Vader_Piet_Wind_Farm",
+        "count": 13,
+        "with_camera_location": 6,
+        "files_downloaded": false
+    }
+}

@@ -83,7 +83,7 @@ The Urirama second farm is listed as cancelled (GEM, 2021). We assume
 - **Station height:** assumed 10 m, scaled to the 80 m hub.
 - **Air density:** corrected from our pressure and temperature columns
   (mean 1.172 kg/m³).
-- **Power curve:** approximate V90-3.0 (Appendix A).
+- **Power curve:** V90-3.0 (Appendix A; now the scraped OEDB curve).
 - **Losses:** 10%.
 
 | Shear exponent α | GWh/yr | Capacity factor | Lowest output | P15 | Time under 4,500 kW | Time under 500 kW |
@@ -217,17 +217,17 @@ Owners to be agreed. Suggested split:
 | ID | Task | Output | Suggested owner |
 |---|---|---|---|
 | C1 | ~~Remove Tetouan~~ **Done 11 Dec** | Clean repo | A |
-| S1 | `scrape_wind_sources.py`: farm facts (Wikipedia/GEM) + V90-3.0 power curve | `data/raw/wind/*.csv` + `SOURCE.md` | B |
+| S1 | ~~`scrape_wind_sources.py`~~ **Done 11 Dec.** Wikipedia infobox (farm facts) + OEDB turbine library (turbine data, power curve); robots.txt checked, snapshots kept. GEM and wind-turbine-models.com refuse bots (403), so they are cited only. **Images:** 13 Commons photos with licence, author, date and camera location, linked to the farm and the nearest station (`farm_images.csv`). This covers the rubric's "data linked to images". Files are downloaded only if a contact is set (Wikimedia policy). Tested: 24 checks, including failure cases | `data/raw/wind/` + `SOURCE.md` | B |
 | M1 | ~~`build_wind_power.py`~~ **Done 11 Dec.** Two-station wind, spike filter, hub height, density, power curve, ×10, losses | `vader_piet_power.csv`, `wind_generation` in `data_model.md`, 3 figures | A |
 | M2 | ~~Calibrate α~~ **Done 11 Dec** (α = 0.212 → 117.5 GWh). Open: a sensitivity row for losses of 5% and 15% | `docs/wind_model.md` | A |
-| M3 | Rewrite `build_features.py`: gap-aware 5-min grid, lags, windows, trend, targets +5..+20, leakage check | `wind_features.csv` | A |
-| M4 | Baselines: persistence, same time yesterday | `reports/metrics.json` | A |
-| M5 | `train_model.py`: linear, Random Forest, HistGradientBoosting; validation then test; RMSE, R², skill vs persistence; per horizon | Metrics + figures (predicted vs actual week, error by hour, error at 22:00 jumps) | A |
-| M6 | Thresholds: P15 / P5 from training data; alert hit rate and false alarms on test | Threshold table + justification | B |
-| E1 | Export `modelo_aruba_energia.pkl` bundle (D8) | Repo root | A |
+| M3 | ~~Rewrite `build_features.py`~~ **Done 11 Dec.** 32 inputs, 4 targets, 105,608 rows; gap-aware; leakage test; 13 tests | `wind_features.csv`, `docs/features.md` | A |
+| M4 | ~~Baselines~~ **Done 11 Dec.** No change: test RMSE 450 kW; same time yesterday: 2,093 kW | `reports/model/metrics.json` | A |
+| M5 | ~~`train_model.py`~~ **Done 11 Dec.** Random Forest chosen on validation (gradient boosting close). Test, 15 min: RMSE 312 kW, R² 0.993, skill +31% (+21% without the 22:00 restart). `evaluate_model.py` adds strengths and weaknesses. Open: tuning | `docs/model.md`, 6 figures | A |
+| M6 | **Partly done 11 Dec:** P5 7,551 / P15 9,231 kW from training data, stored in the pkl; hits, misses, false alarms and early warnings in `evaluation.json`. Left: justification text for the report | Threshold table + justification | B |
+| E1 | ~~Export pkl~~ **Done 11 Dec.** 43 MB, reload checked | Repo root | A |
 | P1 | `predict.py` + `sample_input.json` / `sample_alert.json` | Repo root | C |
 | P2 | `app.py`: form, CSV upload, test-sample picker, "what if wind drops" slider, `st.error` / `st.warning` / `st.success` | Repo root | C |
-| T1 | pytest: leakage, chronological split, deterministic predictions, bad input rejected | `tests/` | C |
+| T1 | **Mostly done 11 Dec:** 102 offline + 5 network tests: scraper, wind model, inputs (leakage), training (chronological split, repeatable predictions, model file). Still to add with `predict.py`: bad input rejected | `tests/` | C |
 | R1 | Report chapters + bibliography (turbine and data sources in Appendix B) | Report | B (+ all) |
 | R2 | README + `requirements.txt` (add scikit-learn, streamlit, joblib, requests, beautifulsoup4, pytest; pinned) | Repo | C |
 
@@ -240,7 +240,7 @@ Owners to be agreed. Suggested split:
 | Example thresholds never fire | Data-driven tiers (D5); demonstrate the 500 kW rule with a hand-made input |
 | Weather is simulated | Present results as method-level; list it under limitations |
 | α / station height assumption | Calibration + sensitivity table |
-| Approximate power curve | Replace with the scraped or library curve (S1) |
+| Power curve accuracy | Done: the published OEDB curve is scraped (S1) |
 | Gaps and 22:00 jumps | Gap-aware features; report errors at the jumps separately |
 | Holiday availability | Owners and dates agreed this week |
 
@@ -267,7 +267,12 @@ Owners to be agreed. Suggested split:
 > from the 15th percentile of historical output, as the brief
 > specifies.
 
-## Appendix A: Approximate V90-3.0 power curve (placeholder until S1)
+## Appendix A: V90-3.0 power curve
+
+The scraped OEDB curve (`data/raw/wind/v90_3000_power_curve.csv`)
+replaced this hand-typed placeholder on 11 Dec. The placeholder below is
+kept for reference only. In the operating range (7–12 m/s) both curves
+have identical values.
 
 Standard air density 1.225 kg/m³, linearly interpolated. Density
 correction: `v_eq = v × (ρ / 1.225)^(1/3)`.

@@ -1,0 +1,425 @@
+{
+    "model": "random_forest",
+    "note": "Every day at 22:00 the supplied weather data restarts at almost the same level (output 10.9 \u00b1 0.13 MW on 365 days). This is a quirk of the simulated data. Results 'without_22h_reset' leave out the forecasts that cross 22:00.",
+    "restart_22h": {
+        "days": 365,
+        "output_at_22h_mean_kw": 10864.9,
+        "output_at_22h_std_kw": 130.4,
+        "output_all_times_mean_kw": 13419.6,
+        "output_all_times_std_kw": 3684.1,
+        "mean_size_of_jump_kw": 1801.1,
+        "mean_size_of_normal_change_kw": 284.4,
+        "share_of_jump_explained_by_current_output": 0.997
+    },
+    "segments": {
+        "all_test_rows": {
+            "rows": 21122,
+            "model_rmse_kw": 312.2,
+            "persistence_rmse_kw": 449.6,
+            "skill_vs_persistence_pct": 30.6
+        },
+        "without_22h_reset": {
+            "rows": 20903,
+            "model_rmse_kw": 309.4,
+            "persistence_rmse_kw": 390.1,
+            "skill_vs_persistence_pct": 20.7
+        },
+        "only_22h_reset": {
+            "rows": 219,
+            "model_rmse_kw": 512.9,
+            "persistence_rmse_kw": 2229.0,
+            "skill_vs_persistence_pct": 77.0
+        },
+        "by_output_level": {
+            "low_output_below_moderate_alert": {
+                "rows": 3646,
+                "model_rmse_kw": 262.7,
+                "persistence_rmse_kw": 291.4,
+                "skill_vs_persistence_pct": 9.8
+            },
+            "normal_output": {
+                "rows": 14088,
+                "model_rmse_kw": 308.0,
+                "persistence_rmse_kw": 402.2,
+                "skill_vs_persistence_pct": 23.4
+            },
+            "high_output_top_15pct": {
+                "rows": 3169,
+                "model_rmse_kw": 360.9,
+                "persistence_rmse_kw": 432.3,
+                "skill_vs_persistence_pct": 16.5
+            }
+        },
+        "large_changes_top_5pct": {
+            "rows": 1046,
+            "model_rmse_kw": 990.0,
+            "persistence_rmse_kw": 1201.3,
+            "skill_vs_persistence_pct": 17.6
+        },
+        "calm_periods": {
+            "rows": 19857,
+            "model_rmse_kw": 221.7,
+            "persistence_rmse_kw": 290.1,
+            "skill_vs_persistence_pct": 23.6
+        }
+    },
+    "by_hour_of_target": {
+        "00:00": {
+            "rows": 876,
+            "model_rmse_kw": 254.7,
+            "persistence_rmse_kw": 423.4,
+            "skill_vs_persistence_pct": 39.9
+        },
+        "01:00": {
+            "rows": 876,
+            "model_rmse_kw": 379.5,
+            "persistence_rmse_kw": 516.2,
+            "skill_vs_persistence_pct": 26.5
+        },
+        "02:00": {
+            "rows": 876,
+            "model_rmse_kw": 252.7,
+            "persistence_rmse_kw": 363.5,
+            "skill_vs_persistence_pct": 30.5
+        },
+        "03:00": {
+            "rows": 876,
+            "model_rmse_kw": 253.1,
+            "persistence_rmse_kw": 336.9,
+            "skill_vs_persistence_pct": 24.9
+        },
+        "04:00": {
+            "rows": 876,
+            "model_rmse_kw": 261.9,
+            "persistence_rmse_kw": 299.4,
+            "skill_vs_persistence_pct": 12.5
+        },
+        "05:00": {
+            "rows": 876,
+            "model_rmse_kw": 346.5,
+            "persistence_rmse_kw": 367.6,
+            "skill_vs_persistence_pct": 5.7
+        },
+        "06:00": {
+            "rows": 876,
+            "model_rmse_kw": 287.5,
+            "persistence_rmse_kw": 291.2,
+            "skill_vs_persistence_pct": 1.3
+        },
+        "07:00": {
+            "rows": 876,
+            "model_rmse_kw": 340.4,
+            "persistence_rmse_kw": 353.6,
+            "skill_vs_persistence_pct": 3.7
+        },
+        "08:00": {
+            "rows": 876,
+            "model_rmse_kw": 318.3,
+            "persistence_rmse_kw": 367.0,
+            "skill_vs_persistence_pct": 13.3
+        },
+        "09:00": {
+            "rows": 876,
+            "model_rmse_kw": 312.7,
+            "persistence_rmse_kw": 418.9,
+            "skill_vs_persistence_pct": 25.3
+        },
+        "10:00": {
+            "rows": 876,
+            "model_rmse_kw": 253.0,
+            "persistence_rmse_kw": 391.4,
+            "skill_vs_persistence_pct": 35.4
+        },
+        "11:00": {
+            "rows": 876,
+            "model_rmse_kw": 372.9,
+            "persistence_rmse_kw": 532.3,
+            "skill_vs_persistence_pct": 30.0
+        },
+        "12:00": {
+            "rows": 876,
+            "model_rmse_kw": 359.3,
+            "persistence_rmse_kw": 487.4,
+            "skill_vs_persistence_pct": 26.3
+        },
+        "13:00": {
+            "rows": 879,
+            "model_rmse_kw": 276.4,
+            "persistence_rmse_kw": 470.2,
+            "skill_vs_persistence_pct": 41.2
+        },
+        "14:00": {
+            "rows": 888,
+            "model_rmse_kw": 224.7,
+            "persistence_rmse_kw": 337.0,
+            "skill_vs_persistence_pct": 33.3
+        },
+        "15:00": {
+            "rows": 888,
+            "model_rmse_kw": 217.0,
+            "persistence_rmse_kw": 276.9,
+            "skill_vs_persistence_pct": 21.6
+        },
+        "16:00": {
+            "rows": 888,
+            "model_rmse_kw": 205.5,
+            "persistence_rmse_kw": 237.5,
+            "skill_vs_persistence_pct": 13.5
+        },
+        "17:00": {
+            "rows": 888,
+            "model_rmse_kw": 212.2,
+            "persistence_rmse_kw": 214.9,
+            "skill_vs_persistence_pct": 1.2
+        },
+        "18:00": {
+            "rows": 888,
+            "model_rmse_kw": 387.7,
+            "persistence_rmse_kw": 370.6,
+            "skill_vs_persistence_pct": -4.6
+        },
+        "19:00": {
+            "rows": 888,
+            "model_rmse_kw": 470.3,
+            "persistence_rmse_kw": 501.3,
+            "skill_vs_persistence_pct": 6.2
+        },
+        "20:00": {
+            "rows": 888,
+            "model_rmse_kw": 471.9,
+            "persistence_rmse_kw": 516.6,
+            "skill_vs_persistence_pct": 8.6
+        },
+        "21:00": {
+            "rows": 887,
+            "model_rmse_kw": 222.6,
+            "persistence_rmse_kw": 302.9,
+            "skill_vs_persistence_pct": 26.5
+        },
+        "22:00": {
+            "rows": 876,
+            "model_rmse_kw": 329.4,
+            "persistence_rmse_kw": 1156.1,
+            "skill_vs_persistence_pct": 71.5
+        },
+        "23:00": {
+            "rows": 876,
+            "model_rmse_kw": 264.2,
+            "persistence_rmse_kw": 388.2,
+            "skill_vs_persistence_pct": 31.9
+        }
+    },
+    "direction_and_bias": {
+        "direction_of_change_correct_pct": 84.9,
+        "rows_with_clear_change": 15407,
+        "mean_error_kw": 7.8,
+        "share_of_forecasts_too_high_pct": 51.8,
+        "largest_overforecast_kw": 5743.1,
+        "largest_underforecast_kw": -5815.7
+    },
+    "alerts": {
+        "moderate_kw": {
+            "threshold_kw": 9230.5,
+            "model": {
+                "hits": 3596,
+                "missed": 124,
+                "false_alarms": 102
+            },
+            "persistence": {
+                "hits": 3538,
+                "missed": 182,
+                "false_alarms": 179
+            },
+            "new_drops_below_level": 182,
+            "new_drops_warned_by_model": 88,
+            "new_drops_warned_without_22h_reset": 88,
+            "new_drops_without_22h_reset": 182
+        },
+        "critical_kw": {
+            "threshold_kw": 7550.9,
+            "model": {
+                "hits": 1229,
+                "missed": 123,
+                "false_alarms": 106
+            },
+            "persistence": {
+                "hits": 1213,
+                "missed": 139,
+                "false_alarms": 139
+            },
+            "new_drops_below_level": 139,
+            "new_drops_warned_by_model": 54,
+            "new_drops_warned_without_22h_reset": 54,
+            "new_drops_without_22h_reset": 139
+        }
+    },
+    "noise_robustness": {
+        "no_noise": {
+            "rows": 20903,
+            "model_rmse_kw": 309.4,
+            "persistence_rmse_kw": 390.1,
+            "skill_vs_persistence_pct": 20.7
+        },
+        "small_noise_0.5pct": {
+            "rows": 20903,
+            "model_rmse_kw": 310.7,
+            "persistence_rmse_kw": 390.5,
+            "skill_vs_persistence_pct": 20.4
+        },
+        "medium_noise_2.0pct": {
+            "rows": 20903,
+            "model_rmse_kw": 324.3,
+            "persistence_rmse_kw": 397.1,
+            "skill_vs_persistence_pct": 18.4
+        }
+    },
+    "without_time_of_day_inputs": {
+        "all_test_rows": {
+            "rows": 21122,
+            "model_rmse_kw": 377.7,
+            "persistence_rmse_kw": 449.6,
+            "skill_vs_persistence_pct": 16.0
+        },
+        "without_22h_reset": {
+            "rows": 20903,
+            "model_rmse_kw": 325.7,
+            "persistence_rmse_kw": 390.1,
+            "skill_vs_persistence_pct": 16.5
+        }
+    },
+    "out_of_range_inputs": {
+        "output_6000_kw_falling_400_kw_per_5min": {
+            "predicted_kw_in_15_min": 6162.3,
+            "trend_continued_kw": 4800,
+            "physically_possible": true
+        },
+        "output_3000_kw_falling_400_kw_per_5min": {
+            "predicted_kw_in_15_min": 3179.5,
+            "trend_continued_kw": 1800,
+            "physically_possible": true
+        },
+        "output_1000_kw_falling_400_kw_per_5min": {
+            "predicted_kw_in_15_min": 1173.2,
+            "trend_continued_kw": -200,
+            "physically_possible": true
+        },
+        "output_500_kw_falling_400_kw_per_5min": {
+            "predicted_kw_in_15_min": 674.1,
+            "trend_continued_kw": -700,
+            "physically_possible": true
+        }
+    },
+    "weekly": [
+        {
+            "week": "2026-07-06/2026-07-12",
+            "rows": 1833,
+            "model_rmse_kw": 459.4,
+            "persistence_rmse_kw": 514.0,
+            "skill_vs_persistence_pct": 10.6
+        },
+        {
+            "week": "2026-07-13/2026-07-19",
+            "rows": 1995,
+            "model_rmse_kw": 245.9,
+            "persistence_rmse_kw": 329.6,
+            "skill_vs_persistence_pct": 25.4
+        },
+        {
+            "week": "2026-07-20/2026-07-26",
+            "rows": 1995,
+            "model_rmse_kw": 238.6,
+            "persistence_rmse_kw": 320.6,
+            "skill_vs_persistence_pct": 25.6
+        },
+        {
+            "week": "2026-07-27/2026-08-02",
+            "rows": 1995,
+            "model_rmse_kw": 418.1,
+            "persistence_rmse_kw": 505.0,
+            "skill_vs_persistence_pct": 17.2
+        },
+        {
+            "week": "2026-08-03/2026-08-09",
+            "rows": 1995,
+            "model_rmse_kw": 339.9,
+            "persistence_rmse_kw": 419.4,
+            "skill_vs_persistence_pct": 19.0
+        },
+        {
+            "week": "2026-08-10/2026-08-16",
+            "rows": 1995,
+            "model_rmse_kw": 228.8,
+            "persistence_rmse_kw": 326.0,
+            "skill_vs_persistence_pct": 29.8
+        },
+        {
+            "week": "2026-08-17/2026-08-23",
+            "rows": 1995,
+            "model_rmse_kw": 245.9,
+            "persistence_rmse_kw": 335.4,
+            "skill_vs_persistence_pct": 26.7
+        },
+        {
+            "week": "2026-08-24/2026-08-30",
+            "rows": 1995,
+            "model_rmse_kw": 247.8,
+            "persistence_rmse_kw": 338.7,
+            "skill_vs_persistence_pct": 26.8
+        },
+        {
+            "week": "2026-08-31/2026-09-06",
+            "rows": 1995,
+            "model_rmse_kw": 366.1,
+            "persistence_rmse_kw": 462.8,
+            "skill_vs_persistence_pct": 20.9
+        },
+        {
+            "week": "2026-09-07/2026-09-13",
+            "rows": 1995,
+            "model_rmse_kw": 243.6,
+            "persistence_rmse_kw": 316.0,
+            "skill_vs_persistence_pct": 22.9
+        },
+        {
+            "week": "2026-09-14/2026-09-20",
+            "rows": 1115,
+            "model_rmse_kw": 246.1,
+            "persistence_rmse_kw": 332.7,
+            "skill_vs_persistence_pct": 26.0
+        }
+    ],
+    "input_importance_rmse_increase_kw": {
+        "time_of_day_cos": 155.59,
+        "time_of_day_sin": 121.0,
+        "air_density_kgm3": 30.5,
+        "power_kw": 13.24,
+        "power_rolling_max_15min": 11.14,
+        "island_wind_kmh": 4.88,
+        "power_rolling_std_30min": 2.37,
+        "power_rolling_std_60min": 2.25,
+        "hub_wind_change_15min": 2.09,
+        "power_change_15min": 1.91,
+        "power_lag_60min": 1.53,
+        "power_rolling_std_15min": 1.43,
+        "hub_wind_ms": 1.39,
+        "power_rolling_max_60min": 0.85,
+        "power_rolling_max_30min": 0.77,
+        "hub_wind_lag_15min": 0.22,
+        "power_lag_5min": 0.1,
+        "power_rolling_min_30min": 0.05,
+        "power_rolling_min_60min": 0.01,
+        "power_lag_20min": 0.01,
+        "wind_direction_cos": 0.01,
+        "power_rolling_mean_30min": -0.01,
+        "power_lag_30min": -0.04,
+        "hub_wind_lag_5min": -0.06,
+        "power_rolling_mean_15min": -0.08,
+        "power_lag_15min": -0.1,
+        "power_rolling_min_15min": -0.13,
+        "power_lag_10min": -0.15,
+        "wind_direction_sin": -0.16,
+        "power_rolling_mean_60min": -0.17,
+        "island_wind_change_15min": -0.3,
+        "power_change_5min": -0.5
+    }
+}

@@ -8,7 +8,8 @@ estimated from the measured wind.
 - Script: `src/build_wind_power.py`
 - Output: `data/processed/wind/vader_piet_power.csv`
 - Metrics: `data/processed/wind/wind_power_report.json`
-- Sources: `data/raw/wind/SOURCE.md`
+- Sources: `data/raw/wind/SOURCE.md`. The farm facts and the power curve
+  are collected by `src/scrape_wind_sources.py`.
 
 ## 1. The wind farm
 
@@ -43,9 +44,12 @@ For every five-minute timestamp:
    pressure and temperature (mean 1.17 kg/m³, below the 1.225 kg/m³
    standard because of Aruba's heat).
 5. **Power curve.** Each turbine's output is read from the V90-3.0 power
-   curve at the density-corrected wind `v_hub × (ρ / 1.225)^(1/3)`:
-   - zero below cut-in (3.5 m/s) and above cut-out (25 m/s);
-   - rated 3,000 kW from 15 m/s.
+   curve at the density-corrected wind `v_hub × (ρ / 1.225)^(1/3)`. The
+   curve comes from the Open Energy Database turbine library, collected
+   by `scrape_wind_sources.py`. Output is:
+   - zero up to 3 m/s, rising from 77 kW at 4 m/s;
+   - 3,000 kW from 16 m/s;
+   - zero above cut-out (25 m/s).
 6. **Farm output.** Turbine output × 10, minus **10% losses** (wakes,
    availability, electrical), an assumption.
 
@@ -100,7 +104,7 @@ script stops with an error if it does not.
 |---|---|---|
 | Anemometers at 10 m | Changes hub-height wind | Absorbed by calibrating α |
 | 10% farm losses | Scales output | Stated; calibration compensates |
-| Approximate power curve | Small shape errors | Placeholder file, to be replaced by the official curve (task S1) without code changes |
+| Published power curve, linearly interpolated between 1 m/s points | Very small | Values from the OEDB turbine library; snapshot kept in `data/raw/wind/snapshots/` |
 | Two stations represent the farm site | No station is at the farm or upwind of it | Nearest coastal stations; spike filtering |
 | Dry-air density | Humidity lowers density by about 1% | Ignored (small) |
 | No outages, curtailment or turbine hysteresis | Real output has more drops | Stated limitation. Outages are **not** invented in the data |

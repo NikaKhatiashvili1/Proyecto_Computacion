@@ -11,7 +11,8 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 
 
-# Vader Piet wind farm (sources: data/raw/wind/SOURCE.md)
+# Vader Piet wind farm (sources: data/raw/wind/SOURCE.md). Checked at
+# run time against the data scraped by scrape_wind_sources.py
 NUMBER_OF_TURBINES = 10
 TURBINE_RATED_KW = 3000
 FARM_CAPACITY_KW = NUMBER_OF_TURBINES * TURBINE_RATED_KW
@@ -101,6 +102,29 @@ def load_power_curve(file_path):
         raise ValueError("Power curve contains negative power.")
 
     return curve
+
+def check_against_scraped_sources(file_path):
+    # The farm constants above must match the scraped source data
+    if not file_path.exists():
+        raise FileNotFoundError(
+            f"{file_path} not found. "
+            "Run scrape_wind_sources.py first."
+        )
+
+    with open(file_path, encoding="utf-8") as file:
+        farm = json.load(file)["farm"]
+
+    expected = {
+        "number_of_turbines": NUMBER_OF_TURBINES,
+        "turbine_rated_mw": TURBINE_RATED_KW / 1000,
+        "hub_height_m": HUB_HEIGHT_M
+    }
+
+    for key, value in expected.items():
+        if farm[key] != value:
+            raise ValueError(
+                f"Scraped {key} is {farm[key]}, but this script uses {value}."
+            )
 
 def load_time_table(file_path):
     if not file_path.exists():
@@ -514,12 +538,14 @@ project_root = Path(__file__).resolve().parent.parent
 
 cleaned_path = project_root / "data/processed/aruba_weather_cleaned.csv"
 curve_path = project_root / "data/raw/wind/v90_3000_power_curve.csv"
+sources_path = project_root / "data/raw/wind/wind_sources.json"
 time_path = project_root / "data/model/time.csv"
 gaps_path = project_root / "data/model/data_gaps.csv"
 output_dir = project_root / "data/processed/wind"
 figures_dir = project_root / "reports/figures"
 
 # Load inputs
+check_against_scraped_sources(sources_path)
 weather_readings = load_cleaned_dataset(cleaned_path)
 power_curve = load_power_curve(curve_path)
 time_table = load_time_table(time_path)
